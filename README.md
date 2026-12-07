@@ -5,42 +5,43 @@
 Mobilná webová aplikácia pre vodiča zdieľaného auta (VW Golf, EČV BL 123CD), ktorá ho prevedie
 ukončením jazdy, kontrolou stavu vozidla, nahlásením a nafotením novej škody a uzamknutím auta –
 aj **bez mobilného signálu v podzemnej garáži** (uzamknutie cez Bluetooth, lokálny certifikát a
-automatická synchronizácia).
+synchronizácia po obnovení signálu).
 
-Implementované v **HTML, CSS a Reacte** (Vite + TypeScript) s dizajnovými tokenmi
-**Simple Design System**. Dáta a senzory (signál, Bluetooth, kamera) sú simulované lokálne –
-backend ani databáza nie sú potrebné.
+Prototyp vygeneroval **Figma Make** z môjho digitálneho prototypu vo Figma Design. Je to React
+projekt (**React 19, TypeScript, Vite**) s dizajnovými tokenmi **Simple Design System** ako CSS
+premennými. Dáta a senzory (signál, Bluetooth, kamera) sú simulované lokálne – backend ani databáza
+nie sú potrebné.
 
 ---
 
 ## 1. Inštalácia a spustenie
 
-Požiadavky: [Node.js](https://nodejs.org/) 18 alebo novší (testované na Node 24) a npm.
+Požiadavky: [Node.js](https://nodejs.org/) 20 alebo novší a npm (alebo pnpm).
 
 ```bash
 git clone https://github.com/adam-martonik/ux-odovzdanie-vozidla.git
 cd ux-odovzdanie-vozidla
 npm install
-npm run dev
+npx vite --port 5173
 ```
 
-Aplikácia beží na adrese, ktorú vypíše Vite (štandardne <http://localhost:5173>).
-Najlepšie sa skúša v mobilnom zobrazení (DevTools → Toggle device toolbar) alebo priamo na
-telefóne v rovnakej sieti (`npm run dev -- --host`).
+Aplikácia beží na <http://localhost:5173>. (Skript `npm run dev` funguje tiež, ale konfigurácia
+z Figma Make predvolene používa port 8443.) Najlepšie sa skúša v mobilnom zobrazení
+(DevTools → Toggle device toolbar).
 
-Produkčný build: `npm run build` (výstup v `dist/`), náhľad buildu: `npm run preview`.
+Produkčný build: `npm run build` (výstup v `dist/`), náhľad buildu: `npx vite preview`.
 
 ### Ovládanie simulácie
 
-Nad aplikáciou (na mobile) alebo vedľa nej (na širokej obrazovke) je fialový panel
-**Simulácia prototypu**. Nie je súčasťou produktu – nahrádza senzory telefónu a vozidla:
+Vedľa telefónu (na mobile pod ním) je panel **Simulácia prototypu** označený „Nie je súčasťou
+produktu“. Nahrádza senzory telefónu a vozidla:
 
 | Ovládač | Čo simuluje |
 | --- | --- |
-| Scenár 1 / Scenár 2 | Reštart do hlavného scenára (Košice – Hlavná 48, 5G) alebo do garáže bez signálu |
-| Mobilný signál | Strata / obnovenie siete (obnovenie spustí automatickú synchronizáciu E1b → E1c) |
-| Bluetooth spojenie zlyhá | Vozidlo neodpovedá na príkaz uzamknutia (E2) |
-| Zlé svetlo pri fotení | Prvý záber je rozmazaný, asistent zapne blesk (E5) |
+| Scenár 1 · hlavný / Scenár 2 · garáž | Reštart do hlavného scenára (online) alebo do garáže bez signálu |
+| Mobilný signál | Online / garáž bez signálu |
+| Zlyhanie Bluetooth | Vozidlo sa pri offline odovzdaní nepodarí uzamknúť na prvý pokus |
+| Zlé svetlo | Kamera a náhľad upozornia na málo svetla, automatický blesk a možné rozmazanie |
 
 ---
 
@@ -55,179 +56,169 @@ responzivitu (mobil → tablet → desktop).
 
 ## 3. Implementované scenáre
 
-Identifikátory používateľských príbehov sú prevzaté z 1. odovzdávky.
+Identifikátory používateľských príbehov sú podľa 2. odovzdávky.
 
 | ID | Používateľský príbeh |
 | --- | --- |
-| PP01 | Overenie existujúcich škôd – stav evidovaných škôd pred jazdou (v prototype 0, pozri reflexiu) |
-| PP02 | Nahlásenie nového poškodenia ťuknutím na 2D siluetu (4 pohľady) a výber typu cez 6 čipov |
-| PP03 | Fotodokumentácia s asistenciou (kontext dielu, blesk, kontrola ostrosti, povinná fotka) |
-| PP04 | Offline ukončenie v podzemnej garáži – lokálne šifrované uloženie a zámok cez Bluetooth |
-| PP05 | Digitálny preberací protokol – potvrdenie a protokol #CS-2026-8412 (e-mail aj v aplikácii) |
+| PP01 | Overenie existujúcich škôd – počet evidovaných škôd pred jazdou (v prototype 0, pozri reflexiu) |
+| PP02 | Nahlásenie nového poškodenia ťuknutím na jednu z 9 zón na 2D siluete a výber typu zo 6 možností |
+| PP03 | Fotodokumentácia – kamera s vodiacim rámom, upozornenie na zlé svetlo, povinná fotka |
+| PP04 | Offline ukončenie v podzemnej garáži – lokálne uloženie a zámok cez Bluetooth |
+| PP05 | Digitálny preberací protokol #CS-2026-8412 v aplikácii aj e-mailom |
 
-**Scenár 1 – hlavný (happy path + nahlásenie novej škody):**
-01 Koniec jazdy → 02 Kontrola vozidla → 04 Nové poškodenie → 05 Odfotiť → 06 Náhľad fotky →
-07 Súhrn → 08 Odovzdanie úspešné → E8 Protokol v aplikácii.
+**Scenár 1 – hlavný (bežné odovzdanie s nahlásením novej škody):**
+Koniec jazdy → Kontrola vozidla → Nové poškodenie (miesto, typ, závažnosť, popis) → Odfotiť
+poškodenie → Náhľad fotky → Súhrn odovzdania → Odovzdanie úspešné → Protokol o odovzdaní.
 
 **Scenár 2 – problémový (podzemná garáž bez signálu):**
-E0 Koniec jazdy bez signálu → 04 Nové poškodenie (offline) → E5 Zlé svetlo / auto-blesk →
-06 → 07 → E2 Zlyhanie Bluetooth → Skúsiť znova → E1b Offline certifikát → (obnovenie signálu) →
-E1c Synchronizácia dokončená.
+Scenár 2 · garáž → Ukončiť jazdu offline → Kontrola vozidla (offline) → Nahlásiť poškodenie
+(offline) → kamera so zlým svetlom → Súhrn → *Vozidlo sa nepodarilo uzamknúť* (Bluetooth) →
+Skúsiť uzamknúť znova → Vozidlo odovzdané offline (lokálny certifikát #OFF-2026-8412) →
+Simulovať obnovenie signálu → Synchronizácia dokončená → Protokol.
 
-**Ďalšie okrajové stavy:** E1 Režim bez signálu, E3 Potvrdenie nepojazdného vozidla,
-E3b Vyradenie + asistencia, E4 Pokus o odoslanie bez povinnej fotky (tlačidlo zablokované s
-vysvetlením), E6 Žiadne nové poškodenie, E7 Dialóg „Naozaj chcete odísť?“ (späť z rozpracovaného
-hlásenia), E8 Protokol priamo v aplikácii.
+**Ďalšie okrajové stavy:** validácia chýbajúceho miesta a typu poškodenia (chyba dostane fokus),
+odovzdanie nového poškodenia bez fotky je zablokované s vysvetlením, závažné poškodenie →
+potvrdenie „Je vozidlo skutočne nepojazdné?“ → vozidlo odstavené + asistencia, dialóg „Naozaj
+chcete odísť?“ pri návrate z rozpracovaného hlásenia, skrátený tok bez novej škody (bez fotenia).
 
 ### Štruktúra kódu
 
 ```
 src/
-├── components/   # znovupoužiteľné komponenty dizajnového systému (Button, Tag, Notice, Card,
-│                 #   Tabs, ChipGroup, RadioGroup, TextArea, Dialog, Toasts, AppHeader,
-│                 #   CarSilhouette, PhotoView, Screen, SimulationPanel)
-├── screens/      # jedna obrazovka = jeden modul (01–08, E0–E8), zdieľané hooky v common.tsx
-├── state/        # globálny stav (React Context + useReducer), typy a navigácia (história obrazoviek)
-├── data/mock.ts  # simulované lokálne dáta (vozidlo, jazda, zóny siluety, typy poškodení)
-└── styles/       # tokens.css (premenné Simple Design System), global.css, components.css
+├── App.tsx                      # výber aktuálnej obrazovky, rozloženie, aria-live oznámenia
+├── components/
+│   ├── PrototypeContext.tsx     # globálny stav (React Context + useReducer), história obrazoviek
+│   ├── Screens.tsx              # 13 obrazoviek prototypu
+│   ├── UI.tsx                   # komponenty SDS: Button, Card, Tag, RadioField, Tabs, Dialog,
+│   │                            #   StatusBanner, ScreenHeader, ScreenBody, ikony
+│   ├── CarMap.tsx               # 2D silueta vozidla so zónami a prepínaním 4 pohľadov
+│   └── Simulator.tsx            # panel Simulácia prototypu
+├── index.css                    # tokeny Simple Design System (--sds-…) a štýly komponentov
+└── main.tsx
+public/assets/                   # SVG siluety vozidla z Figma Design
+.figma/                          # konfigurácia Figma Make (vite.config.ts z nej číta site.json)
 ```
 
-### Postup vývoja (Figma Make → kód → Git)
+### Postup vývoja (Figma Design → Figma Make → Git)
 
-1. **Figma Design (2. odovzdávka)** – digitálny prototyp na SDS, odkaz v „Nepovinných podkladoch“.
-2. **Figma Make** – zo zadania prepísaného z obrazoviek 01–08 a E0–E8 a z odkazov na rámce
-   a komponenty vo Figma Design vygeneroval Make React projekt (React 19, Vite, Tailwind).
-   Export je nezmenený v priečinku [`figma-make/`](figma-make/) a dá sa spustiť samostatne:
-   `cd figma-make && npm install && npm run dev`.
-3. **Úpravy priamo v kóde** – finálny prototyp je v `src/`. Oproti výstupu Make:
-   - 13 komponentov obrazoviek bolo v jednom súbore `Screens.tsx` (623 riadkov) → jedna obrazovka
-     = jeden modul v `src/screens/`, zdieľané komponenty v `src/components/`;
-   - Make prevzal z Figmy červené primárne tlačidlo „Ukončiť jazdu“ → Primary SDS, červená iba
-     pre škody a deštruktívne akcie;
-   - v offline režime Make zobrazoval polohu „Košice – Hlavná 48“ aj v garáži → poloha podľa
-     toho, kde jazda skončila (OC Aupark, −2. podlažie);
-   - Tailwind utility triedy → vlastné CSS s pomenovanými SDS tokenmi (`src/styles/tokens.css`);
-   - doplnené: natívny `<dialog>` s uväznením fokusu, presun fokusu na `h1` pri zmene obrazovky,
-     skip link, dvojstĺpcové rozloženie cez container queries.
-4. **Git** – zmeny sú zaznamenané v histórii tohto repozitára.
+1. **Figma Design (2. odovzdávka)** – digitálny prototyp na Simple Design System.
+2. **Figma Make** – dostal zadanie prepísané z obrazoviek 01–08 a E0–E8 a odkazy na rámce a
+   komponenty vo Figma Design, z ktorých si načítal vizuálny jazyk. Vygeneroval React projekt.
+3. **Export** – kód z Make (Files → Download code) je bez úprav v koreni tohto repozitára.
+4. **Git** – história repozitára. Pôvodne vznikla aj samostatná ručná implementácia, ktorú som
+   napokon odstránil a ponechal iba výstup z Figma Make; je dostupná v histórii Gitu
+   (commit `34715bd`).
 
-Poznámka k poradiu: implementácia v `src/` vznikla skôr než export z Figma Make; Make som spustil
-dodatočne a jeho výstup slúžil na porovnanie a kontrolu pokrytia obrazoviek. Zadaním požadované
-poradie (najprv Make, potom úpravy) teda dodržané nebolo.
+V exporte z Make zatiaľ nie sú ďalšie ručné úpravy kódu – nedostatky, ktoré by bolo treba
+opraviť, sú uvedené v reflexii.
 
 ### Responzivita a prístupnosť
 
-- Mobile-first rozloženie; od šírky 600 px kontajnera (container query) sa obsah obrazoviek delí do
-  dvoch stĺpcov, od 1100 px sa simulačný panel presúva vedľa aplikácie.
-- Lepkavá päta s akciami (palec dosiahne primárne tlačidlo), rešpektuje `safe-area-inset`.
-- Všetky interaktívne prvky majú dotykovú plochu min. 44 × 44 px (WCAG 2.5.5), vrátane hotspotov
-  na siluete.
-- Sémantické prvky: `header`/`main`, nadpisy, `fieldset`/`legend`, natívne `radio`, `textarea`,
-  `<dialog>` (uväznenie fokusu, Esc), skip link „Preskočiť na obsah“.
-- Hotspoty siluety sú tlačidlá s textovým názvom zóny (`aria-label`, `aria-pressed`) – vybrané miesto
-  sa navyše vypíše textom (`aria-live`).
-- Záložky pohľadov podľa WAI-ARIA (`role="tablist"`, šípky vľavo/vpravo).
-- Po zmene obrazovky sa fokus presunie na nadpis `h1`; chyby validácie majú `role="alert"` a fokus.
-- Stav sa nikdy neoznačuje iba farbou (ikona + text), kontrast textu min. 4.5 : 1, viditeľný
-  `:focus-visible` prstenec, `prefers-reduced-motion`.
+- Mobile-first rozloženie; od šírky 600 px je telefón a simulačný panel vedľa seba a obsah
+  obrazoviek sa delí do dvoch stĺpcov.
+- Akcie sú v päte obrazovky (palec dosiahne primárne tlačidlo).
+- Po zmene obrazovky sa fokus presunie na nadpis `h1`; chyba validácie má `role="alert"` a
+  dostane fokus; oznámenia (napr. „Fotografia bola uložená lokálne“) idú cez `aria-live`.
+- Záložky pohľadov majú `role="tab"` a `aria-selected`, čipy typu poškodenia `aria-pressed`,
+  dialóg `role="alertdialog"` s `aria-modal`, tlačidlo späť má `aria-label`.
+- Ikony sú doplnené textom (stav sa neoznačuje iba farbou), rešpektuje sa
+  `prefers-reduced-motion`.
 
 ### Dizajnový systém
 
-Použitý je **Simple Design System** (rovnaký ako v digitálnom prototype). Farby, rozostupy,
-zaoblenia a tiene sú v `src/styles/tokens.css` pod názvami SDS premenných (`--sds-color-…`,
-`--sds-size-…`). Komponenty Button (Primary / Neutral / Danger / Subtle), Tag, Card, Radio Field,
-Tabs a Dialog kopírujú varianty SDS. Vlastné komponenty vznikli len tam, kde SDS nič nemá:
-2D silueta s hotspotmi, hľadáčik kamery a farebný progress bar režimu (modrá = online,
-oranžová = offline, zelená = synchronizované).
+Použitý je **Simple Design System** (rovnaký ako v digitálnom prototype). Farby, rozostupy a
+zaoblenia sú v `src/index.css` ako premenné `--sds-color-…`, `--sds-space-…`. Komponenty Button
+(Primary / Neutral / Danger / Subtle), Tag, Card, Radio Field, Tabs a Dialog zodpovedajú
+variantom SDS. Vlastné prvky sú len tam, kde SDS nič nemá: 2D silueta vozidla so zónami,
+hľadáčik kamery a panel simulácie.
 
 ---
 
 ## 4. Reflexia výsledku a zmeny oproti digitálnemu prototypu
 
-Výsledkom je funkčný webový prototyp, v ktorom sa dá prejsť hlavný scenár (bežné odovzdanie
-s nahlásením novej škody) aj problémový scenár (podzemná garáž bez signálu, zlyhanie Bluetooth,
-neskoršia synchronizácia) vrátane všetkých okrajových stavov E0–E8 z 2. odovzdávky.
+Výsledkom je funkčný webový prototyp vygenerovaný Figma Make, v ktorom sa dá prejsť hlavný
+scenár aj problémový scenár v garáži bez signálu vrátane zlyhania Bluetooth a synchronizácie.
 
 **Najdôležitejšie zmeny oproti digitálnemu prototypu (Figma Design):**
 
 1. **Skutočné textové pole namiesto nakreslenej klávesnice.** V 2. testovaní účastníci U1 a U2
    nemohli písať do poľa „Pridať krátky popis“. Vo Figme som to „opravil“ overlayom s obrázkom
-   klávesnice, čo bola len ilúzia. V implementácii je natívne `<textarea>` s rýchlymi frázami.
+   klávesnice. V implementácii je natívne `<textarea>` s rýchlymi frázami.
 2. **Validácia namiesto slepých prechodov.** Vo Figme sa dalo pokračovať bez výberu miesta a typu
    (súhrn potom ukazoval „Nevybrané miesto • Nevybraný typ“). Teraz aplikácia vypíše, čo chýba,
-   a presunie naň fokus; bez fotky je odovzdanie zablokované s vysvetlením (E4).
-3. **Červená iba pre škody a deštruktívne akcie.** Vo Figme boli „Ukončiť jazdu“ aj „Nahlásiť
-   nové poškodenie“ rovnako červené (`#EC221F`). Hlavná akcia je teraz tmavé Primary tlačidlo SDS.
-4. **Stav režimu viditeľný na každej obrazovke** – farebný pruh a štítok v hlavičke
-   (online / offline / synchronizované), nielen na offline obrazovkách.
-5. **Dvojstĺpcové rozloženie pre tablet a desktop**, ktoré mobilný Figma prototyp neriešil.
-6. **Simulačný panel.** V 2. odovzdávke som odmietol pomocné tlačidlá „Simulovať chybu E4 / E5“
+   a bez fotky nedovolí odovzdať nové poškodenie.
+3. **Offline stav priamo v toku** – namiesto samostatnej obrazovky E0/E1 sa offline režim zobrazí
+   ako výstražný pruh a stav v hornej lište („Bez signálu · BLE“) na každej obrazovke.
+4. **Responzívne rozloženie** pre tablet a desktop, ktoré mobilný Figma prototyp neriešil.
+5. **Simulačný panel.** V 2. odovzdávke som odmietol pomocné tlačidlá „Simulovať chybu E4 / E5“
    ako neprodukčné. V kóde sa však strata signálu, zlyhanie Bluetooth a zlé svetlo inak vyvolať
-   nedajú, preto som ich vrátil – tentoraz v paneli jasne oddelenom od produktu.
+   nedajú, preto sú v paneli jasne oddelenom od produktu.
 
 **Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne:**
 
 - **Zjednodušenie vozidla na „0 evidovaných škôd“.** Celý návrh z 1. odovzdávky stál na tom, aby
-  vodič odlíšil staré škody od nových (PP01, scenár A s 2 existujúcimi škodami na ľavých dverách,
-  povinné potvrdenie existujúcich škôd v konceptuálnom modeli). Vo finálnom Figma Design som pre
-  jednoduchosť nechal auto bez evidovaných škôd a implementácia to prevzala. Hlavná hodnota
-  aplikácie – ochrana pred cudzími škodami – sa tak v prototype vôbec neukáže; FigJam 2. odovzdávky
-  pritom ešte opisuje 2 sivé piny potvrdzované 0/2 → 2/2, ktoré vo finálnom súbore nie sú.
-- **„Oprava“ zistení vo Figme vizuálnym trikom.** Nakreslená klávesnica (zistenie U1, U2) pôsobila
-  pri teste ako vyriešená, no nič neoverila. Pri implementácii sa ukázalo, že poctivejšie je
-  testovať reálny vstup.
+  vodič odlíšil staré škody od nových (PP01, scenár A s 2 existujúcimi škodami na ľavých dverách).
+  Vo finálnom Figma Design som pre jednoduchosť nechal auto bez evidovaných škôd a Figma Make to
+  prevzal. Hlavná hodnota aplikácie – ochrana pred cudzími škodami – sa tak v prototype neukáže.
+- **„Oprava“ zistení vo Figme vizuálnym trikom.** Nakreslená klávesnica (U1, U2) pôsobila pri teste
+  ako vyriešená, no nič neoverila.
+- **Červené primárne tlačidlo.** „Ukončiť jazdu“ aj „Nahlásiť nové poškodenie“ sú červené
+  (Danger) – Make to verne prevzal z Figmy. Červená tak mieša význam „pokračuj“ a „pozor, škoda“.
 - **Nekonzistentné identifikátory príbehov.** V 1. odovzdávke boli PP03 = offline, PP04 = protokol,
   PP05 = závažná škoda; v 2. odovzdávke PP03 = fotodokumentácia, PP04 = offline, PP05 = protokol.
-  Tento README používa číslovanie 2. odovzdávky (závažná škoda je súčasťou PP02 / E3), ale
-  prečíslovanie sťažuje spätné sledovanie rozhodnutí.
+- **Poradie práce.** Najprv som prototyp písal ručne a Figma Make spustil až potom; ručnú
+  implementáciu som napokon zahodil. Správne poradie (Make → úpravy kódu) by ušetrilo prácu.
 
 **Ktorý problém zostal nevyriešený:**
 
-- Existujúce škody (PP01) – pozri vyššie; chýbajú piny so starými škodami, archívna fotka a ich
-  potvrdenie.
-- Prototyp dovoľuje nahlásiť iba **jednu** novú škodu na jedno odovzdanie (otázka „Môže vodič
-  označiť viac poškodení naraz?“ z 1. odovzdávky ostala otvorená).
-- Offline režim: nie je doriešené, ako dlho môžu dáta čakať v telefóne, čo ak vodič aplikáciu
-  zatvorí pred synchronizáciou, ani aká je právna platnosť lokálneho certifikátu.
-- Kamera, kontrola ostrosti a Bluetooth zámok sú iba simulované.
-- Pre čítačku obrazovky je silueta zoznam pomenovaných tlačidiel – priestorová informácia sa stráca.
+- Existujúce škody (PP01) – chýbajú piny so starými škodami, archívna fotka a ich potvrdenie.
+- Na obrazovke „Koniec jazdy“ v garáži sa stále ukazuje adresa „Košice – Hlavná 48“, hoci pruh
+  hovorí o garáži OC Aupark.
+- Prepínač 4 pohľadov iba otáča a zmenšuje tú istú siluetu zhora a zóny ostávajú na rovnakých
+  miestach – pohľady zboku, spredu a zozadu nie sú skutočné.
+- Po synchronizácii protokol uvádza miesto „Košice – Hlavná 48“ a „Diaľkové“ uzamknutie, hoci auto
+  stojí v garáži a bolo zamknuté cez Bluetooth.
+- Po zlyhaní Bluetooth opakovaný pokus vždy uspeje; zlé svetlo iba upozorní, záber sa
+  automaticky neopakuje.
+- Prepínače v simulačnom paneli nemajú prístupný názov (čítačka ich ohlási len ako „on“) a stránka
+  má `lang="en"` a titulok „Figma Make App“.
+- Všetkých 13 obrazoviek je v jednom súbore `Screens.tsx` – pri ďalšom raste by bolo treba
+  rozdeliť ich do modulov.
+- Nahlásiť sa dá iba jedna nová škoda; nie je doriešené, ako dlho môžu dáta čakať v telefóne
+  offline ani aká je právna platnosť lokálneho certifikátu.
 
 **Čo by som testoval alebo zmenil v ďalšej iterácii:**
 
+- Opraviť nedostatky vyššie priamo v kóde (adresa v garáži a v protokole, skutočné pohľady na auto, `lang="sk"`, názvy prepínačov,
+  Primary namiesto Danger pre hlavnú akciu, obrazovky do samostatných súborov).
 - Doplniť vozidlo s 2 evidovanými škodami a otestovať s 5 účastníkmi hlavnú hypotézu z
   1. odovzdávky: rozlíšia staré škody od nových a cítia sa chránení pred pokutou?
 - Zmerať čas bežného odovzdania bez škody (cieľ z 1. odovzdávky < 60 s) a s jednou škodou.
-- Test priamo v podzemnej garáži na reálnom telefóne (offline uzamknutie, synchronizácia).
-- Viac škôd v jednom hlásení a test s čítačkou obrazovky (TalkBack / VoiceOver).
+- Test priamo v podzemnej garáži na reálnom telefóne a test s čítačkou obrazovky.
 
 ---
 
 ## 5. Deklarácia použitia generatívnej AI
 
 - **Použitie generatívnej AI v 3. odovzdávke:** Áno.
-- **Nástroje:** Claude (Anthropic, model Claude Opus 5.5) v aplikácii Claude Code; Figma Make
-  (vygenerovanie React projektu z Figma Design na porovnanie, pozri časť „Postup vývoja“).
+- **Nástroje:** Figma Make (vygenerovanie celého React prototypu z Figma Design); Claude
+  (Anthropic, model Claude Opus 5.5) v aplikácii Claude Code.
 - **Na čo som AI použil:**
-  1. Prečítanie zadania a podkladov z 1. a 2. odovzdávky (FigJam, Figma Design) a ich zhrnutie.
-  2. Návrh štruktúry projektu (komponenty, obrazovky, stav) a napísanie zdrojového kódu
-     v `src/` – React komponenty, CSS s tokenmi Simple Design System, prístupnostné atribúty,
-     simulované dáta.
-  3. Testovanie scenárov v prehliadači na šírkach 375, 768 a 1280 px a oprava nájdených chýb.
-  4. Zadanie (prompt) pre Figma Make, export a porovnanie jeho výstupu s implementáciou.
-  5. Text README vrátane reflexie (podľa obsahu mojich odovzdávok), Git commity a GitHub repozitár.
+  1. Figma Make vygeneroval zdrojový kód prototypu (obrazovky, stav, komponenty, štýly).
+  2. Claude prečítal zadanie a podklady z 1. a 2. odovzdávky (FigJam, Figma Design), napísal
+     zadanie pre Figma Make, stiahol a skontroloval export, pripravil Git repozitár, napísal text
+     README vrátane reflexie a pripravil automatizované nahrávanie videa.
 - **Kritické posúdenie – čo AI urobila zle a čo sa zmenilo:**
   - Prvý návrh reflexie tvrdil, že v 1. odovzdávke som plánoval kaskádové rozbaľovacie zoznamy.
-    Nebola to pravda – už v 1. odovzdávke som zvolil siluetu (alternatíva A) a zoznamy zamietol.
-    Text bol prepísaný podľa skutočného obsahu FigJam.
-  - Plávajúce tlačidlo simulácie na mobile prekrývalo obsah – presunuté do pruhu nad aplikáciou.
-  - Validačná chyba sa zobrazila mimo viditeľnej časti obrazovky – doplnené posunutie a fokus.
-  - Po synchronizácii sa poloha auta zmenila z garáže na Hlavnú 48 – opravené samostatným stavom.
-  - Do README sa dostal nepravdivý riadok o nemožnosti zmazať fotku – odstránený.
-  - Pri kontrole sa zistilo, že PP01 (existujúce škody) nie je v prototype pokrytý – uvedené
-    v reflexii namiesto toho, aby to README zamlčal.
+    Nebola to pravda – už v 1. odovzdávke som zvolil siluetu (alternatíva A). Text bol opravený
+    podľa skutočného obsahu FigJam.
+  - Figma Make prevzal z Figmy červené primárne tlačidlo a v garáži ukazuje nesprávnu adresu;
+    nedostatky sú uvedené v reflexii.
+  - Ručnú implementáciu, ktorú Claude napísal pred spustením Figma Make, som odstránil a
+    ponechal iba výstup z Figma Make.
 - **Zodpovednosť:** návrh, výskum, testovanie s používateľmi a rozhodnutia z 1. a 2. odovzdávky sú
-  moje. Kód v tejto odovzdávke vygenerovala AI podľa môjho digitálneho prototypu; výsledok som
-  skontroloval a zodpovedám zaň.
+  moje. Kód vygenerovala AI podľa môjho digitálneho prototypu; výsledok som skontroloval a
+  zodpovedám zaň.
 
 ---
 
@@ -242,11 +233,10 @@ neskoršia synchronizácia) vrátane všetkých okrajových stavov E0–E8 z 2. 
 
 | Problém alebo zistenie | Vykonaná zmena | Zdroj rozhodnutia | Stav overenia |
 | --- | --- | --- | --- |
-| Do poľa „Pridať krátky popis“ sa nedalo písať (U1, U2) | Natívne `textarea` + rýchle frázy + diktovanie | 2. testovanie (stredná) | Overené v implementácii, netestované s používateľmi |
-| Na siluete sa nedalo klikať kdekoľvek (U3) | 9 hotspotov × 4 pohľady, 44 px dotyková plocha, text vybranej zóny | 2. testovanie (vysoká) | Overené v implementácii |
-| Pri okrajových stavoch chýbal kontext škody (U4) | Každá obrazovka E1–E8 uvádza miesto a typ škody | 2. testovanie (stredná) | Overené v implementácii |
-| Offline sa nedalo pridať nové poškodenie (U5) | „+ Nahlásiť poškodenie (offline)“ na E0 aj E1 | 2. testovanie (kritická) | Overené v implementácii |
-| Vo Figme bolo možné pokračovať bez výberu miesta/typu | Validácia so súhrnom chýb a presunom fokusu | Heuristická analýza (prevencia chýb) | Overené v implementácii |
-| Červené primárne tlačidlo pletie význam | Červená len pre škody/deštruktívne akcie | SDS + konzistencia | Predpoklad, overiť testom |
-| Stav siete viditeľný len na niektorých obrazovkách | Farebný progress bar + štítok režimu v hlavičke | Heuristika „viditeľnosť stavu systému“ | Predpoklad, overiť testom |
-| Prototyp riešil iba mobil | Dvojstĺpcové rozloženie (container queries) | Zadanie (responzivita) | Overené v implementácii |
+| Do poľa „Pridať krátky popis“ sa nedalo písať (U1, U2) | Natívne `textarea` + rýchle frázy | 2. testovanie (stredná) | Overené v implementácii, netestované s používateľmi |
+| Na siluete sa nedalo klikať kdekoľvek (U3) | 9 klikateľných zón na siluete | 2. testovanie (vysoká) | Čiastočne – pohľady zboku/spredu/zozadu sú len otočená silueta |
+| Pri okrajových stavoch chýbal kontext škody (U4) | Súhrn a protokol uvádzajú typ a miesto škody | 2. testovanie (stredná) | Čiastočne – chybové obrazovky Bluetooth kontext neuvádzajú |
+| Offline sa nedalo pridať nové poškodenie (U5) | „+ Nahlásiť poškodenie (offline)“ na kontrole vozidla | 2. testovanie (kritická) | Overené v implementácii |
+| Vo Figme bolo možné pokračovať bez výberu miesta/typu | Validácia s presunom fokusu na chybu | Heuristika (prevencia chýb) | Overené v implementácii |
+| Offline stav mal vlastné obrazovky E0/E1 | Výstražný pruh a stav v hornej lište | Konzistencia toku | Predpoklad, overiť testom |
+| Prototyp riešil iba mobil | Dvojstĺpcové rozloženie od 600 px | Zadanie (responzivita) | Overené v implementácii |
