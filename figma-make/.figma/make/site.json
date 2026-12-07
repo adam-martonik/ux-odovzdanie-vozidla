@@ -1,0 +1,10 @@
+{
+  "description": "Helps car-sharing drivers inspect and return a VW Golf, report damage with photos, and lock the vehicle—even offline with Bluetooth.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

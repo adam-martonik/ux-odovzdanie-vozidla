@@ -18,7 +18,7 @@ backend ani databáza nie sú potrebné.
 Požiadavky: [Node.js](https://nodejs.org/) 18 alebo novší (testované na Node 24) a npm.
 
 ```bash
-git clone <URL-TOHTO-REPOZITÁRA>
+git clone https://github.com/adam-martonik/ux-odovzdanie-vozidla.git
 cd ux-odovzdanie-vozidla
 npm install
 npm run dev
@@ -59,7 +59,7 @@ Identifikátory používateľských príbehov sú prevzaté z 1. odovzdávky.
 
 | ID | Používateľský príbeh |
 | --- | --- |
-| PP01 | Overenie existujúcich škôd – odlíšenie svojich škôd od cudzích (0 € spoluúčasť) |
+| PP01 | Overenie existujúcich škôd – stav evidovaných škôd pred jazdou (v prototype 0, pozri reflexiu) |
 | PP02 | Nahlásenie nového poškodenia ťuknutím na 2D siluetu (4 pohľady) a výber typu cez 6 čipov |
 | PP03 | Fotodokumentácia s asistenciou (kontext dielu, blesk, kontrola ostrosti, povinná fotka) |
 | PP04 | Offline ukončenie v podzemnej garáži – lokálne šifrované uloženie a zámok cez Bluetooth |
@@ -92,6 +92,29 @@ src/
 └── styles/       # tokens.css (premenné Simple Design System), global.css, components.css
 ```
 
+### Postup vývoja (Figma Make → kód → Git)
+
+1. **Figma Design (2. odovzdávka)** – digitálny prototyp na SDS, odkaz v „Nepovinných podkladoch“.
+2. **Figma Make** – zo zadania prepísaného z obrazoviek 01–08 a E0–E8 a z odkazov na rámce
+   a komponenty vo Figma Design vygeneroval Make React projekt (React 19, Vite, Tailwind).
+   Export je nezmenený v priečinku [`figma-make/`](figma-make/) a dá sa spustiť samostatne:
+   `cd figma-make && npm install && npm run dev`.
+3. **Úpravy priamo v kóde** – finálny prototyp je v `src/`. Oproti výstupu Make:
+   - 13 komponentov obrazoviek bolo v jednom súbore `Screens.tsx` (623 riadkov) → jedna obrazovka
+     = jeden modul v `src/screens/`, zdieľané komponenty v `src/components/`;
+   - Make prevzal z Figmy červené primárne tlačidlo „Ukončiť jazdu“ → Primary SDS, červená iba
+     pre škody a deštruktívne akcie;
+   - v offline režime Make zobrazoval polohu „Košice – Hlavná 48“ aj v garáži → poloha podľa
+     toho, kde jazda skončila (OC Aupark, −2. podlažie);
+   - Tailwind utility triedy → vlastné CSS s pomenovanými SDS tokenmi (`src/styles/tokens.css`);
+   - doplnené: natívny `<dialog>` s uväznením fokusu, presun fokusu na `h1` pri zmene obrazovky,
+     skip link, dvojstĺpcové rozloženie cez container queries.
+4. **Git** – zmeny sú zaznamenané v histórii tohto repozitára.
+
+Poznámka k poradiu: implementácia v `src/` vznikla skôr než export z Figma Make; Make som spustil
+dodatočne a jeho výstup slúžil na porovnanie a kontrolu pokrytia obrazoviek. Zadaním požadované
+poradie (najprv Make, potom úpravy) teda dodržané nebolo.
+
 ### Responzivita a prístupnosť
 
 - Mobile-first rozloženie; od šírky 600 px kontajnera (container query) sa obsah obrazoviek delí do
@@ -121,61 +144,90 @@ oranžová = offline, zelená = synchronizované).
 
 ## 4. Reflexia výsledku a zmeny oproti digitálnemu prototypu
 
-> ⚠️ *Návrh textu – autor ho musí skontrolovať a doplniť vlastnými skúsenosťami pred odovzdaním.*
+Výsledkom je funkčný webový prototyp, v ktorom sa dá prejsť hlavný scenár (bežné odovzdanie
+s nahlásením novej škody) aj problémový scenár (podzemná garáž bez signálu, zlyhanie Bluetooth,
+neskoršia synchronizácia) vrátane všetkých okrajových stavov E0–E8 z 2. odovzdávky.
 
-**Najdôležitejšie zmeny oproti digitálnemu prototypu (Figma):**
+**Najdôležitejšie zmeny oproti digitálnemu prototypu (Figma Design):**
 
-1. **Skutočné textové pole namiesto simulovanej klávesnice.** V 2. testovaní účastníci U1 a U2
-   nemohli písať do poľa „Pridať krátky popis“. Overlay s nakreslenou klávesnicou bol len
-   náplasťou; v implementácii je natívne `<textarea>` s rýchlymi frázami a (simulovaným)
-   diktovaním.
-2. **Validácia namiesto „slepých“ prechodov.** Vo Figme sa dalo pokračovať aj bez výberu miesta a
-   typu. Teraz aplikácia vypíše, čo chýba, a presunie naň fokus.
-3. **Červená farba iba pre škody a deštruktívne akcie.** Primárne tlačidlo „Ukončiť jazdu“ bolo
-   v prototype červené, rovnako ako „Nahlásiť poškodenie“. Červená teraz znamená výhradne škodu /
-   nebezpečenstvo, hlavná akcia je tmavé Primary tlačidlo podľa SDS.
-4. **Stav režimu viditeľný v celej aplikácii** – farebný progress bar a štítok v hlavičke
-   (online / offline / synchronizované) namiesto stavu iba na niektorých obrazovkách.
-5. **Rozloženie pre tablet a desktop** (dve stĺpce), ktoré mobilný Figma prototyp neriešil.
+1. **Skutočné textové pole namiesto nakreslenej klávesnice.** V 2. testovaní účastníci U1 a U2
+   nemohli písať do poľa „Pridať krátky popis“. Vo Figme som to „opravil“ overlayom s obrázkom
+   klávesnice, čo bola len ilúzia. V implementácii je natívne `<textarea>` s rýchlymi frázami.
+2. **Validácia namiesto slepých prechodov.** Vo Figme sa dalo pokračovať bez výberu miesta a typu
+   (súhrn potom ukazoval „Nevybrané miesto • Nevybraný typ“). Teraz aplikácia vypíše, čo chýba,
+   a presunie naň fokus; bez fotky je odovzdanie zablokované s vysvetlením (E4).
+3. **Červená iba pre škody a deštruktívne akcie.** Vo Figme boli „Ukončiť jazdu“ aj „Nahlásiť
+   nové poškodenie“ rovnako červené (`#EC221F`). Hlavná akcia je teraz tmavé Primary tlačidlo SDS.
+4. **Stav režimu viditeľný na každej obrazovke** – farebný pruh a štítok v hlavičke
+   (online / offline / synchronizované), nielen na offline obrazovkách.
+5. **Dvojstĺpcové rozloženie pre tablet a desktop**, ktoré mobilný Figma prototyp neriešil.
+6. **Simulačný panel.** V 2. odovzdávke som odmietol pomocné tlačidlá „Simulovať chybu E4 / E5“
+   ako neprodukčné. V kóde sa však strata signálu, zlyhanie Bluetooth a zlé svetlo inak vyvolať
+   nedajú, preto som ich vrátil – tentoraz v paneli jasne oddelenom od produktu.
 
 **Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne:**
-Pôvodne (1. odovzdávka) som počítal s tým, že vodič popíše poškodenie hlavne textom a výberom z
-kaskádových zoznamov. Testovanie ukázalo, že vodiči v strese a v garáži nechcú písať – rýchlejšie a
-presnejšie je ťuknúť na siluetu, vybrať čip a odfotiť. Text je preto iba voliteľný doplnok.
-Za nesprávne považujem aj použitie červenej farby pre hlavné tlačidlo, ktoré miešalo význam
-„pokračuj“ a „pozor, škoda“.
+
+- **Zjednodušenie vozidla na „0 evidovaných škôd“.** Celý návrh z 1. odovzdávky stál na tom, aby
+  vodič odlíšil staré škody od nových (PP01, scenár A s 2 existujúcimi škodami na ľavých dverách,
+  povinné potvrdenie existujúcich škôd v konceptuálnom modeli). Vo finálnom Figma Design som pre
+  jednoduchosť nechal auto bez evidovaných škôd a implementácia to prevzala. Hlavná hodnota
+  aplikácie – ochrana pred cudzími škodami – sa tak v prototype vôbec neukáže; FigJam 2. odovzdávky
+  pritom ešte opisuje 2 sivé piny potvrdzované 0/2 → 2/2, ktoré vo finálnom súbore nie sú.
+- **„Oprava“ zistení vo Figme vizuálnym trikom.** Nakreslená klávesnica (zistenie U1, U2) pôsobila
+  pri teste ako vyriešená, no nič neoverila. Pri implementácii sa ukázalo, že poctivejšie je
+  testovať reálny vstup.
+- **Nekonzistentné identifikátory príbehov.** V 1. odovzdávke boli PP03 = offline, PP04 = protokol,
+  PP05 = závažná škoda; v 2. odovzdávke PP03 = fotodokumentácia, PP04 = offline, PP05 = protokol.
+  Tento README používa číslovanie 2. odovzdávky (závažná škoda je súčasťou PP02 / E3), ale
+  prečíslovanie sťažuje spätné sledovanie rozhodnutí.
 
 **Ktorý problém zostal nevyriešený:**
-- Kontrola kvality fotky (rozmazanie, svetlo) a Bluetooth zámok sú iba simulované – nevieme, ako
-  presne a rýchlo by fungovali na reálnom telefóne v garáži.
-- Silueta je pre používateľov čítačky obrazovky prístupná ako zoznam pomenovaných tlačidiel, ale
-  priestorová informácia („kde na aute“) sa tým stráca.
-- Nie je doriešené, čo sa stane pri konflikte offline dát (napr. vozidlo medzitým nahlásil iný
-  vodič) a aká je právna platnosť lokálneho certifikátu do synchronizácie.
+
+- Existujúce škody (PP01) – pozri vyššie; chýbajú piny so starými škodami, archívna fotka a ich
+  potvrdenie.
+- Prototyp dovoľuje nahlásiť iba **jednu** novú škodu na jedno odovzdanie (otázka „Môže vodič
+  označiť viac poškodení naraz?“ z 1. odovzdávky ostala otvorená).
+- Offline režim: nie je doriešené, ako dlho môžu dáta čakať v telefóne, čo ak vodič aplikáciu
+  zatvorí pred synchronizáciou, ani aká je právna platnosť lokálneho certifikátu.
+- Kamera, kontrola ostrosti a Bluetooth zámok sú iba simulované.
+- Pre čítačku obrazovky je silueta zoznam pomenovaných tlačidiel – priestorová informácia sa stráca.
 
 **Čo by som testoval alebo zmenil v ďalšej iterácii:**
-- Test s 5 vodičmi na reálnom telefóne priamo v podzemnej garáži – meranie času nahlásenia škody
-  (cieľ < 60 s) a úspešnosti offline uzamknutia.
-- Či používatelia chápu tlačidlo „Odfotiť neskôr“ a zablokované odovzdanie (E4), alebo ho budú
-  považovať za chybu.
-- Test s čítačkou obrazovky (TalkBack / VoiceOver) a s veľkým písmom.
-- Skutočné fotenie cez `getUserMedia` a automatickú detekciu ostrosti namiesto simulácie.
+
+- Doplniť vozidlo s 2 evidovanými škodami a otestovať s 5 účastníkmi hlavnú hypotézu z
+  1. odovzdávky: rozlíšia staré škody od nových a cítia sa chránení pred pokutou?
+- Zmerať čas bežného odovzdania bez škody (cieľ z 1. odovzdávky < 60 s) a s jednou škodou.
+- Test priamo v podzemnej garáži na reálnom telefóne (offline uzamknutie, synchronizácia).
+- Viac škôd v jednom hlásení a test s čítačkou obrazovky (TalkBack / VoiceOver).
 
 ---
 
 ## 5. Deklarácia použitia generatívnej AI
 
-> ⚠️ *Doplňte podľa pravidiel predmetu (ai.html) a podľa toho, ako ste AI skutočne použili.*
-
-- **Použitie generatívnej AI:** Áno.
-- **Nástroje:** Claude (Anthropic) v aplikácii Claude Code; v 1. a 2. odovzdávke Google
-  Antigravity (Gemini) a Figma AI / Figma Make podľa deklarácie v FigJam.
-- **Účel v 3. odovzdávke:** prečítanie obrazoviek digitálneho prototypu z Figma Design a ich
-  prepis do React komponentov, návrh štruktúry projektu (komponenty / obrazovky / stav), CSS
-  s tokenmi Simple Design System, prístupnostné atribúty a prvý návrh textu README a reflexie.
-- **Kritické posúdenie:** výstup som prešiel, otestoval v prehliadači (mobil 375 px, tablet
-  768 px, desktop 1280 px) a upravil. *(Doplňte konkrétne návrhy AI, ktoré ste odmietli alebo
-  zmenili, a prečo.)*
+- **Použitie generatívnej AI v 3. odovzdávke:** Áno.
+- **Nástroje:** Claude (Anthropic, model Claude Opus 5.5) v aplikácii Claude Code; Figma Make
+  (vygenerovanie React projektu z Figma Design na porovnanie, pozri časť „Postup vývoja“).
+- **Na čo som AI použil:**
+  1. Prečítanie zadania a podkladov z 1. a 2. odovzdávky (FigJam, Figma Design) a ich zhrnutie.
+  2. Návrh štruktúry projektu (komponenty, obrazovky, stav) a napísanie zdrojového kódu
+     v `src/` – React komponenty, CSS s tokenmi Simple Design System, prístupnostné atribúty,
+     simulované dáta.
+  3. Testovanie scenárov v prehliadači na šírkach 375, 768 a 1280 px a oprava nájdených chýb.
+  4. Zadanie (prompt) pre Figma Make, export a porovnanie jeho výstupu s implementáciou.
+  5. Text README vrátane reflexie (podľa obsahu mojich odovzdávok), Git commity a GitHub repozitár.
+- **Kritické posúdenie – čo AI urobila zle a čo sa zmenilo:**
+  - Prvý návrh reflexie tvrdil, že v 1. odovzdávke som plánoval kaskádové rozbaľovacie zoznamy.
+    Nebola to pravda – už v 1. odovzdávke som zvolil siluetu (alternatíva A) a zoznamy zamietol.
+    Text bol prepísaný podľa skutočného obsahu FigJam.
+  - Plávajúce tlačidlo simulácie na mobile prekrývalo obsah – presunuté do pruhu nad aplikáciou.
+  - Validačná chyba sa zobrazila mimo viditeľnej časti obrazovky – doplnené posunutie a fokus.
+  - Po synchronizácii sa poloha auta zmenila z garáže na Hlavnú 48 – opravené samostatným stavom.
+  - Do README sa dostal nepravdivý riadok o nemožnosti zmazať fotku – odstránený.
+  - Pri kontrole sa zistilo, že PP01 (existujúce škody) nie je v prototype pokrytý – uvedené
+    v reflexii namiesto toho, aby to README zamlčal.
+- **Zodpovednosť:** návrh, výskum, testovanie s používateľmi a rozhodnutia z 1. a 2. odovzdávky sú
+  moje. Kód v tejto odovzdávke vygenerovala AI podľa môjho digitálneho prototypu; výsledok som
+  skontroloval a zodpovedám zaň.
 
 ---
 
