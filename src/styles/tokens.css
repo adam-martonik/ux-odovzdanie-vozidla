@@ -1,0 +1,76 @@
+/*
+ * Dizajnové tokeny podľa Simple Design System (SDS, Figma Community).
+ * Názvy kopírujú SDS premenné (sds-color-*, sds-size-*), aby bol prechod
+ * z Figma Design / Figma Make do kódu priamočiary.
+ */
+:root {
+  /* Typografia */
+  --sds-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sds-font-size-body: 1rem;
+  --sds-font-size-small: 0.875rem;
+  --sds-font-size-xs: 0.75rem;
+  --sds-font-size-heading: 1.375rem;
+  --sds-font-size-subheading: 1.125rem;
+
+  /* Farby – pozadie */
+  --sds-color-background-default-default: #ffffff;
+  --sds-color-background-default-secondary: #f5f5f5;
+  --sds-color-background-brand-default: #2c2c2c;
+  --sds-color-background-brand-hover: #1e1e1e;
+  --sds-color-background-neutral-tertiary: #e3e3e3;
+  --sds-color-background-danger-default: #c00f0c;
+  --sds-color-background-danger-hover: #900b09;
+  --sds-color-background-danger-tertiary: #fee9e7;
+  --sds-color-background-positive-default: #14ae5c;
+  --sds-color-background-positive-tertiary: #ebffee;
+  --sds-color-background-warning-default: #e8b931;
+  --sds-color-background-warning-tertiary: #fffbeb;
+  --sds-color-background-info-tertiary: #eaf4ff;
+  --sds-color-background-disabled: #d9d9d9;
+
+  /* Farby – text */
+  --sds-color-text-default-default: #1e1e1e;
+  --sds-color-text-default-secondary: #5c5c5c; /* tmavšie než SDS #757575 kvôli kontrastu 4.5:1 na sivom pozadí */
+  --sds-color-text-brand-on-brand: #f5f5f5;
+  --sds-color-text-danger-default: #900b09;
+  --sds-color-text-positive-default: #02542d;
+  --sds-color-text-warning-default: #522504;
+  --sds-color-text-info-default: #0b4a8f;
+  --sds-color-text-disabled: #6b6b6b;
+
+  /* Farby – okraje */
+  --sds-color-border-default-default: #d9d9d9;
+  --sds-color-border-brand-default: #2c2c2c;
+  --sds-color-border-danger-default: #c00f0c;
+  --sds-color-border-positive-default: #14ae5c;
+  --sds-color-border-warning-default: #bf6a02;
+  --sds-color-border-info-default: #0d6efd;
+
+  /* Akcent prototypu (kroky, aktívne záložky, hotspoty) */
+  --app-accent: #0b63ce;
+  --app-accent-tertiary: #eaf4ff;
+
+  /* Režimy (farba progress baru v hlavičke) */
+  --app-mode-online: #0b63ce;
+  --app-mode-offline: #bf6a02;
+  --app-mode-synced: #14ae5c;
+
+  /* Rozmery */
+  --sds-size-space-100: 4px;
+  --sds-size-space-200: 8px;
+  --sds-size-space-300: 12px;
+  --sds-size-space-400: 16px;
+  --sds-size-space-600: 24px;
+  --sds-size-space-800: 32px;
+  --sds-size-radius-100: 4px;
+  --sds-size-radius-200: 8px;
+  --sds-size-radius-400: 16px;
+  --sds-size-radius-full: 9999px;
+  --sds-size-stroke-border: 1px;
+  --app-touch-target: 44px; /* WCAG 2.5.5 */
+
+  --sds-shadow-200: 0 1px 4px rgba(12, 12, 13, 0.1), 0 1px 4px rgba(12, 12, 13, 0.05);
+  --sds-shadow-400: 0 4px 12px rgba(12, 12, 13, 0.1), 0 1px 4px rgba(12, 12, 13, 0.05);
+
+  --app-focus-ring: 0 0 0 3px #ffffff, 0 0 0 5px #0b63ce;
+}
