@@ -46,7 +46,7 @@ Nad aplikáciou (na mobile) alebo vedľa nej (na širokej obrazovke) je fialový
 
 ## 2. Videoprezentácia
 
-**Video (YouTube, Unlisted, max. 3 min):** <DOPLNIŤ-ODKAZ-NA-VIDEO>
+**Video (YouTube, Unlisted, max. 3 min):** <https://youtu.be/9nBMA3T5yD8>
 
 Video ukazuje hlavný scenár, problémový scenár (garáž bez signálu + zlyhanie Bluetooth) a
 responzivitu (mobil → tablet → desktop).
