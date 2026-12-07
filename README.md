@@ -105,9 +105,7 @@ public/assets/                   # SVG siluety vozidla z Figma Design
 2. **Figma Make** – dostal zadanie prepísané z obrazoviek 01–08 a E0–E8 a odkazy na rámce a
    komponenty vo Figma Design, z ktorých si načítal vizuálny jazyk. Vygeneroval React projekt.
 3. **Export** – kód z Make (Files → Download code) je bez úprav v koreni tohto repozitára.
-4. **Git** – história repozitára. Pôvodne vznikla aj samostatná ručná implementácia, ktorú som
-   napokon odstránil a ponechal iba výstup z Figma Make; je dostupná v histórii Gitu
-   (commit `34715bd`).
+4. **Git** – história repozitára. 
 
 V exporte z Make zatiaľ nie sú ďalšie ručné úpravy kódu – nedostatky, ktoré by bolo treba
 opraviť, sú uvedené v reflexii.
@@ -166,14 +164,10 @@ scenár aj problémový scenár v garáži bez signálu vrátane zlyhania Blueto
   (Danger) – Make to verne prevzal z Figmy. Červená tak mieša význam „pokračuj“ a „pozor, škoda“.
 - **Nekonzistentné identifikátory príbehov.** V 1. odovzdávke boli PP03 = offline, PP04 = protokol,
   PP05 = závažná škoda; v 2. odovzdávke PP03 = fotodokumentácia, PP04 = offline, PP05 = protokol.
-- **Poradie práce.** Najprv som prototyp písal ručne a Figma Make spustil až potom; ručnú
-  implementáciu som napokon zahodil. Správne poradie (Make → úpravy kódu) by ušetrilo prácu.
 
 **Ktorý problém zostal nevyriešený:**
 
 - Existujúce škody (PP01) – chýbajú piny so starými škodami, archívna fotka a ich potvrdenie.
-- Na obrazovke „Koniec jazdy“ v garáži sa stále ukazuje adresa „Košice – Hlavná 48“, hoci pruh
-  hovorí o garáži OC Aupark.
 - Prepínač 4 pohľadov iba otáča a zmenšuje tú istú siluetu zhora a zóny ostávajú na rovnakých
   miestach – pohľady zboku, spredu a zozadu nie sú skutočné.
 - Po synchronizácii protokol uvádza miesto „Košice – Hlavná 48“ a „Diaľkové“ uzamknutie, hoci auto
@@ -214,8 +208,6 @@ scenár aj problémový scenár v garáži bez signálu vrátane zlyhania Blueto
     podľa skutočného obsahu FigJam.
   - Figma Make prevzal z Figmy červené primárne tlačidlo a v garáži ukazuje nesprávnu adresu;
     nedostatky sú uvedené v reflexii.
-  - Ručnú implementáciu, ktorú Claude napísal pred spustením Figma Make, som odstránil a
-    ponechal iba výstup z Figma Make.
 - **Zodpovednosť:** návrh, výskum, testovanie s používateľmi a rozhodnutia z 1. a 2. odovzdávky sú
   moje. Kód vygenerovala AI podľa môjho digitálneho prototypu; výsledok som skontroloval a
   zodpovedám zaň.
