@@ -47,7 +47,7 @@ produktu“. Nahrádza senzory telefónu a vozidla:
 
 ## 2. Videoprezentácia
 
-**Video (YouTube, Unlisted, max. 3 min):** <https://youtu.be/9nBMA3T5yD8>
+**Video (YouTube, Unlisted, max. 3 min):** <https://youtu.be/JHaSJUpq76U>
 
 Video ukazuje hlavný scenár, problémový scenár (garáž bez signálu + zlyhanie Bluetooth) a
 responzivitu (mobil → tablet → desktop).
